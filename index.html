@@ -11,7 +11,7 @@ td,th{padding:.55rem .7rem;text-align:left;white-space:nowrap}th{font-size:.7rem
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100"><div id="app" class="h-full"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AREAS=['Refinery','Fractionation','Tank Farm','Utility'],TYPES=['Level Transmitter','Pressure Transmitter','Temperature Transmitter','Flow Meter','Control Valve'],ST=['Normal','Bermasalah','Maintenance'];
+const AREAS=[],TYPES=['Level Transmitter','Pressure Transmitter','Temperature Transmitter','Flow Meter','Control Valve'],ST=['Normal','Bermasalah','Maintenance'];
 let D,user=null,view='dash',arg=null,charts=[],dark=false,nav=false,q='',fa='',ft='';
 const today=()=>new Date().toISOString().slice(0,10);
 D={ins:[],m:[],t:[],users:[]};let AR=[],TK=[];
@@ -21,7 +21,7 @@ const chk=r=>{if(r.error)throw r.error;if(Array.isArray(r.data)&&!r.data.length)
 const dt=v=>typeof v=='string'&&/^\d{4}-\d\d-\d\d$/.test(v)?v:null;
 async function run(fn){try{await fn();await load();render()}catch(e){alert('Gagal: '+(e.message||e))}}
 async function tid(area_id,num){if(!num||num=='-')return null;let t=TK.find(x=>x.area_id==area_id&&x.number==num);if(!t){const r=await sb.from('tanks').insert({area_id,number:num}).select().single();if(r.error)throw r.error;t=r.data;TK.push(t)}return t.id}
-async function load(){const rs=await Promise.all(['areas','tanks','instruments','maintenance','troubleshooting'].map(n=>sb.from(n).select('*')));const e=rs.find(r=>r.error);if(e)throw e.error;const[a,t,i,m,ts]=rs;AR=a.data;TK=t.data;
+async function load(){const rs=await Promise.all(['areas','tanks','instruments','maintenance','troubleshooting'].map(n=>sb.from(n).select('*')));const e=rs.find(r=>r.error);if(e)throw e.error;const[a,t,i,m,ts]=rs;AR=a.data;TK=t.data;AREAS.length=0;AREAS.push(...AR.map(x=>x.name).sort());
 const an=id=>AR.find(x=>x.id==id)?.name||'',tn=id=>TK.find(x=>x.id==id)?.number||'-';
 const lastM={};m.data.forEach(x=>{if(!lastM[x.instrument_id]||x.work_date>lastM[x.instrument_id])lastM[x.instrument_id]=x.work_date});
 D.ins=i.data.map(x=>({_id:x.id,area:an(x.area_id),tank:tn(x.tank_id),tag:x.tag,type:x.type,mfr:x.manufacturer||'',model:x.model||'',sn:x.serial_number||'',inst:x.installation_date||'',status:x.status,last:lastM[x.id]||x.last_maintenance_date||''})).sort((p,q)=>p.tag.localeCompare(q.tag));
